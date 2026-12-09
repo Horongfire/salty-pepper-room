@@ -214,7 +214,7 @@ button{font:inherit}
 <div class="rv" style="flex:1 1 520px;min-width:0">
 <div class="d" style="font-size:18px">ORDER HERE</div>
 <h2 class="d" style="margin:10px 0 14px;font-size:clamp(48px,7vw,104px);line-height:.9">ORDER<br>YOUR SPACE</h2>
-<p style="margin:0 0 34px;font-size:18px;line-height:1.7;font-weight:500">메뉴와 맵기를 고르면 주문서가 바로 나와요. 그대로 메일로 보내주세요!</p>
+<p style="margin:0 0 34px;font-size:18px;line-height:1.7;font-weight:500">메뉴와 맵기를 고르면 주문서가 바로 나와요. 보내기 버튼 한 번이면 저희에게 바로 도착해요!</p>
 <div style="font-weight:900;font-size:16px;margin-bottom:12px">01 · 어떤 메뉴가 필요하세요? <span style="font-weight:500">(여러 개 선택)</span></div>
 <div id="menus" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px"></div>
 <div style="font-weight:900;font-size:16px;margin-bottom:12px">02 · 맵기를 골라주세요</div>
@@ -226,6 +226,19 @@ button{font:inherit}
 <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px;font-weight:900;font-size:16px">04 · 촬영 · 오픈 시기
 <input id="when" class="inp" maxlength="30" placeholder="예) 2026년 3월 초"></label>
 </div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px">
+<label style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px;font-weight:900;font-size:16px"><span>05 · 이름 · 소속 <span style="font-weight:500;font-size:13px">(필수)</span></span>
+<input id="cname" class="inp" maxlength="40" autocomplete="name" placeholder="예) 홍길동 / ○○프로덕션"></label>
+<label style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px;font-weight:900;font-size:16px"><span>06 · 답장 받을 이메일 <span style="font-weight:500;font-size:13px">(필수)</span></span>
+<input id="cmail" class="inp" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com"></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px">
+<label style="flex:1 1 220px;display:flex;flex-direction:column;gap:8px;font-weight:900;font-size:16px"><span>07 · 연락처 <span style="font-weight:500;font-size:13px">(선택)</span></span>
+<input id="ctel" class="inp" type="tel" maxlength="30" autocomplete="tel" placeholder="010-0000-0000"></label>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px;font-weight:900;font-size:16px;margin-top:14px"><span>08 · 자세한 내용 <span style="font-weight:500;font-size:13px">(선택)</span></span>
+<textarea id="cmsg" class="inp" rows="4" maxlength="2000" placeholder="공간 규모, 예산, 레퍼런스 링크 등 자유롭게 적어주세요" style="resize:vertical"></textarea></label>
+<input id="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 </div>
 
 <div class="rv" style="flex:0 1 400px;min-width:280px;margin:0 auto;transform:rotate(2deg)">
@@ -249,9 +262,10 @@ button{font:inherit}
 <div style="text-align:center;font-size:12px">WE SPICE UP YOUR SPACE!</div>
 </div>
 <div aria-hidden="true" style="height:14px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/18px 14px repeat-x,linear-gradient(-135deg,#fff 50%,transparent 50%) 0 0/18px 14px repeat-x"></div>
-<a id="mailBtn" class="bt d" href="mailto:0cherrying0@gmail.com" style="display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;background:#111;color:#fff;text-decoration:none;padding:18px;border-radius:99px;font-size:17px;transform:rotate(-2deg)">
+<button id="mailBtn" type="button" class="ub bt d" style="width:100%;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:22px;background:#111;color:#fff;padding:18px;border-radius:99px;font-size:17px;transform:rotate(-2deg)">
 <svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px" fill="none" stroke="#19F07A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
-주문서 메일로 보내기</a>
+<span id="mailTxt">주문서 보내기</span></button>
+<div id="sendMsg" role="status" aria-live="polite" style="margin-top:16px;font-weight:700;font-size:15px;line-height:1.6;text-align:center;min-height:1em"></div>
 </div>
 </div>
 </section>
@@ -348,6 +362,7 @@ button{font:inherit}
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flip = function (el, a, b) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; el.dataset.f = el.dataset.f === a ? b : a; return el.dataset.f; };
   var rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var TO = '0cherrying0@gmail.com';
   var S = { lvl: 0, step: 0, filter: 'ALL', open: -1, img: 0, sel: { 0: true }, spice: 3, orderNo: 'SPR-' + (1000 + Math.floor(Math.random() * 9000)) };
 
   /* tickers */
@@ -438,8 +453,47 @@ button{font:inherit}
     $('rSpice').textContent = 'LV.' + sp.n + ' ' + sp.name;
     $('rProj').textContent = pname || '-'; $('rWhen').textContent = when || '-';
     var body = ['안녕하세요, SALTY PEPPER ROOM!', '', '[주문서 #' + S.orderNo + ']', '· 메뉴: ' + (picked.length ? picked.join(', ') : '-'), '· 맵기: LV.' + sp.n + ' ' + sp.name + ' (' + sp.sub + ')', '· 프로젝트: ' + (pname || '-'), '· 시기: ' + (when || '-'), '', '자세한 내용:'];
-    $('mailBtn').href = 'mailto:0cherrying0@gmail.com?subject=' + encodeURIComponent('[공간 연출 문의] ' + (pname || '프로젝트 주문서')) + '&body=' + encodeURIComponent(body.join('\n'));
+    S.mailto = 'mailto:' + TO + '?subject=' + encodeURIComponent('[공간 연출 문의] ' + (pname || '프로젝트 주문서')) + '&body=' + encodeURIComponent(body.join('\n'));
   }
+  function setMsg(html, color) { var m = $('sendMsg'); m.style.color = color || '#111'; m.innerHTML = html; }
+  function fallback(why) { setMsg(why + '<br><a href="' + S.mailto + '" style="color:#111">메일 앱으로 보내기</a> 또는 <a href="mailto:' + TO + '" style="color:#111">' + TO + '</a>'); }
+  function sendOrder() {
+    if (S.sending) return;
+    var name = $('cname').value.trim(), mail = $('cmail').value.trim();
+    if (!name) { setMsg('05 · 이름 · 소속을 적어주세요.'); $('cname').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setMsg('06 · 답장 받을 이메일을 확인해주세요.'); $('cmail').focus(); return; }
+    if ($('hp').value) { setMsg('주문서가 도착했어요! 빠르게 연락드릴게요.'); return; }
+    var sp = SPICES[S.spice - 1], pname = $('pname').value.trim();
+    var picked = MENUS.filter(function (m, i) { return S.sel[i]; });
+    var data = {
+      _subject: '[공간 연출 문의] ' + (pname || '프로젝트 주문서') + ' — ' + name,
+      _template: 'table',
+      _replyto: mail,
+      '주문번호': '#' + S.orderNo,
+      '이름 · 소속': name,
+      email: mail,
+      '연락처': $('ctel').value.trim() || '-',
+      '메뉴': picked.length ? picked.join(', ') : '-',
+      '맵기': 'LV.' + sp.n + ' ' + sp.name + ' (' + sp.sub + ')',
+      '프로젝트': pname || '-',
+      '시기': $('when').value.trim() || '-',
+      '자세한 내용': $('cmsg').value.trim() || '-'
+    };
+    S.sending = true; $('mailBtn').disabled = true; $('mailBtn').style.opacity = '.6'; $('mailTxt').textContent = '보내는 중...'; setMsg('');
+    var done = function () { S.sending = false; $('mailBtn').disabled = false; $('mailBtn').style.opacity = ''; $('mailTxt').textContent = '주문서 보내기'; };
+    fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        done();
+        if (res.ok && String(res.j.success) === 'true') {
+          setMsg('주문서가 도착했어요! 빠르게 연락드릴게요. <span style="font-weight:500">(#' + S.orderNo + ')</span>');
+          ['cmsg'].forEach(function (id) { $(id).value = ''; });
+          S.orderNo = 'SPR-' + (1000 + Math.floor(Math.random() * 9000)); updateReceipt();
+        } else fallback('지금은 바로 전송이 안 돼요.');
+      })
+      .catch(function () { done(); fallback('전송 중 문제가 생겼어요.'); });
+  }
+  $('mailBtn').addEventListener('click', sendOrder);
   $('menus').addEventListener('click', function (e) { var b = e.target.closest('.mchip'); if (!b) return; var i = +b.dataset.i; S.sel[i] = !S.sel[i]; renderOrder(); });
   $('spices').addEventListener('click', function (e) { var b = e.target.closest('.spb'); if (!b) return; S.spice = +b.dataset.n; renderOrder(); });
   $('pname').addEventListener('input', updateReceipt); $('when').addEventListener('input', updateReceipt);
